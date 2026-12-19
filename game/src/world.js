@@ -33,7 +33,7 @@ export const REFUEL = [
 export function islandProps(isl) {
   if (isl._props) return isl._props;
   const r = rng(1000 + isl.hue * 77), out = [];
-  const n = isl.kind === 'volcano' || isl.kind === 'peak' ? 7 : 16;
+  const n = isl.kind === 'volcano' || isl.kind === 'peak' ? 10 : 22;
   for (let i = 0; i < n; i++) {
     const a = r() * 6.28, d = 0.25 + r() * 0.62;
     out.push({ dx: Math.cos(a) * d, dy: Math.sin(a) * d * 0.55, s: 0.7 + r() * 0.7, t: r() });

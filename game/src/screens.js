@@ -34,32 +34,32 @@ export function drawTitle(c, G) {
   text(c, '✉  ISLAND MAIL RUN  ✉', 44, 132, 27, PAL.cream, 'left', 900);
   text(c, 'Thread rings · drop mail · splash down at golden hour', 44, 160, 16.5, 'rgba(255,243,214,0.9)', 'left', 600);
   // hero plane
-  drawPlane(c, 322, 372 + Math.sin(G.t * 1.4) * 8, 1.02, Math.sin(G.t * 0.9) * 0.14, 0.08, PAINTS[G.paint], G.t, 0, 0.75);
+  drawPlane(c, 322, 362 + Math.sin(G.t * 1.4) * 8, 1.14, Math.sin(G.t * 0.9) * 0.14, 0.08, PAINTS[G.paint], G.t, 0, 0.78);
   // hangar + controls bottom-left
   panel(c, 24, 486, 612, 214);
   text(c, '🛩 HANGAR', 44, 518, 19, PAL.gold);
   PAINTS.forEach((pt, i) => {
-    const x = 44 + i * 148;
-    c.fillStyle = pt.body; rr(c, x, 530, 134, 44, 10); c.fill();
-    c.fillStyle = pt.trim; c.fillRect(x, 548, 134, 9);
+    const x = 44 + i * 132;
+    c.fillStyle = pt.body; rr(c, x, 530, 120, 44, 10); c.fill();
+    c.fillStyle = pt.trim; c.fillRect(x, 548, 120, 9);
     c.strokeStyle = G.paint === i ? '#fff' : 'rgba(255,243,214,0.4)'; c.lineWidth = G.paint === i ? 4 : 2;
-    rr(c, x, 530, 134, 44, 10); c.stroke();
-    text(c, pt.name, x + 67, 592, 13.5, PAL.cream, 'center', 700);
-    G.buttons.push({ x, y: 530, w: 134, h: 44, action: 'paint' + i });
+    rr(c, x, 530, 120, 44, 10); c.stroke();
+    text(c, pt.name, x + 60, 592, 13.5, PAL.cream, 'center', 700);
+    G.buttons.push({ x, y: 530, w: 120, h: 44, action: 'paint' + i });
   });
   const upg = [['engine', '⚙ Engine +12%'], ['pontoons', '🛟 Pontoons'], ['tank', '⛽ Big tank']];
   upg.forEach(([key, label], i) => {
-    const x = 44 + i * 148, on = G.upgrades[key];
+    const x = 44 + i * 132, on = G.upgrades[key];
     c.fillStyle = on ? 'rgba(55,214,122,0.3)' : 'rgba(255,243,214,0.1)';
-    rr(c, x, 606, 134, 38, 10); c.fill();
-    c.strokeStyle = on ? '#37d67a' : 'rgba(255,243,214,0.4)'; c.lineWidth = 2; rr(c, x, 606, 134, 38, 10); c.stroke();
-    text(c, label + (on ? ' ✓' : ''), x + 67, 630, 14, PAL.cream, 'center', 800);
-    G.buttons.push({ x, y: 606, w: 134, h: 38, action: 'upg:' + key });
+    rr(c, x, 606, 120, 38, 10); c.fill();
+    c.strokeStyle = on ? '#37d67a' : 'rgba(255,243,214,0.4)'; c.lineWidth = 2; rr(c, x, 606, 120, 38, 10); c.stroke();
+    text(c, label + (on ? ' ✓' : ''), x + 60, 630, 13.5, PAL.cream, 'center', 800);
+    G.buttons.push({ x, y: 606, w: 120, h: 38, action: 'upg:' + key });
   });
   CONTROLS.forEach(([k, v], i) => {
-    const x = 478, y = 516 + i * 26;
+    const x = 452, y = 516 + i * 26;
     text(c, k, x, y, 13.5, PAL.gold, 'left', 900);
-    text(c, v, x + 72, y, 12.5, PAL.cream, 'left', 600);
+    text(c, v, x + 74, y, 12.5, PAL.cream, 'left', 600);
   });
   // sortie board right
   panel(c, 660, 24, 596, 676);
@@ -91,7 +91,15 @@ export function drawTitle(c, G) {
 }
 export function drawResults(c, G) {
   c.fillStyle = 'rgba(43,16,50,0.55)'; c.fillRect(0, 0, W, H);
-  drawPlane(c, 250, 430, 0.82, 0.1, 0.05, PAINTS[G.paint], G.t, 0.7, 0.25);
+  // confetti rain
+  const cols = ['#ffb52e', '#ff5a4e', '#37d67a', '#37c8d6', '#fff3d6'];
+  for (let i = 0; i < 90; i++) {
+    const x = (i * 149 + Math.sin(G.t * 1.7 + i) * 22) % W;
+    const y = ((i * 83 + G.t * (46 + (i % 5) * 13)) % (H + 30)) - 15;
+    c.save(); c.translate(x, y); c.rotate(G.t * 2.4 + i);
+    c.fillStyle = cols[i % 5]; c.fillRect(-5, -3, 10, 6); c.restore();
+  }
+  drawPlane(c, 248, 424, 0.94, 0.1, 0.05, PAINTS[G.paint], G.t, 0.5, 0.3);
   panel(c, 470, 66, 720, 588);
   text(c, '📬 MAIL DELIVERED!', 830, 140, 44, PAL.gold, 'center', 900);
   text(c, G.sortieName + ' complete', 830, 174, 20, PAL.cream, 'center', 700);

@@ -112,7 +112,8 @@ function burst(x, y, z, colors, n = 42) {
   for (let i = 0; i < n; i++) {
     const a = Math.random() * 6.28, sp = 40 + Math.random() * 130;
     G.particles.push({ x, y, z, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: Math.random() * 90 - 20,
-      life: 0.9 + Math.random() * 0.7, color: colors[i % colors.length], size: 5 + Math.random() * 8 });
+      life: 0.9 + Math.random() * 0.7, color: colors[i % colors.length], size: 5 + Math.random() * 8,
+      star: i % 3 === 0 });
   }
 }
 function handleEvents() {
@@ -127,17 +128,32 @@ function handleEvents() {
   }
   G.events = [];
 }
-// staged screenshot states (?shot=cover|title|drop|results) — real renders
+// staged screenshot states (?shot=cover|title|drop|results) — real renders,
+// flight frozen so the composition (and island labels) stay exactly as staged
 const shot = new URLSearchParams(location.search).get('shot');
 if (shot === 'cover' || shot === 'drop') {
   startSortie(shot === 'cover' ? 15 : 8);
   const p = G.plane;
-  if (shot === 'cover') { p.x = 900; p.y = 260; p.heading = 0.82; p.alt = 238; p.speed = 96; p.throttle = 0.78; p.bank = 0.42; p.fuel = 74; p.cargo = 4; }
-  else { p.x = 2980; p.y = -460; p.heading = 0.74; p.alt = 205; p.speed = 84; p.throttle = 0.66; p.bank = -0.3; p.fuel = 58; p.cargo = 3; G.objIndex = 1; G.objectives[0].done = true; }
-  G.score = 4860; G.combo = 4; G.comboTimer = 12; G.bestCombo = 4; G.time = 96;
+  G.frozen = true;
+  if (shot === 'cover') {
+    // due south of the Palm Cay ring, heading north: ring ahead, Palm Cay
+    // island framed inside it, volcano + lighthouse off the left wing
+    p.x = 1420; p.y = 330; p.heading = 0.1; p.alt = 238; p.speed = 96;
+    p.throttle = 0.82; p.bank = 0.34; p.pitch = 0.12; p.fuel = 74; p.hull = 96; p.cargo = 4;
+    p.vspeed = 18; p.windX = 11; p.windY = 3;
+  } else {
+    // south-west of the Kite Harbour drop buoy, island ahead-left, sack falling
+    p.x = 3250; p.y = -650; p.heading = 0.55; p.alt = 208; p.speed = 84;
+    p.throttle = 0.68; p.bank = -0.3; p.pitch = 0.05; p.fuel = 58; p.hull = 88; p.cargo = 3;
+    p.vspeed = -6; p.windX = 13; p.windY = 2;
+    G.objIndex = 1; G.objectives[0].done = true; G.stats.storms = 1;
+  }
+  G.score = 4860; G.combo = 4; G.comboTimer = 11; G.bestCombo = 4; G.time = 96;
+  G.stats.rings = 6; G.stats.perfect = 2; G.stats.photos = 1;
+  G.medals = new Set([0, 1, 3, 4, 8]); G.best = 9240; G.totalScore = 38120;
   G.callout = { text: shot === 'cover' ? 'RING 7/12! COMBO x4' : 'MAIL AWAY!', t: 0.7 };
-  if (shot === 'drop') { G.sacks.push({ x: p.x + 640, y: p.y - 400, alt: 235, vx: 0, vy: 0, va: -12, done: false }); }
-  burst(p.x + Math.sin(p.heading) * 700, p.y - Math.cos(p.heading) * 700, 240, ['#ffb52e', '#ff5a4e', '#fff3d6'], 36);
+  if (shot === 'drop') { G.sacks.push({ x: p.x + 400, y: p.y - 400, alt: 228, vx: 0, vy: 0, va: -12, done: false }); }
+  burst(p.x + Math.sin(p.heading) * 720, p.y - Math.cos(p.heading) * 720, 240, ['#ffb52e', '#ff5a4e', '#fff3d6', '#37d67a'], 44);
 } else if (shot === 'results') {
   startSortie(15); G.score = 9240; G.time = 214; G.stats = { rings: 9, perfect: 3, photos: 1, rescues: 0, storms: 1 };
   G.bestCombo = 6; G.plane.fuel = 41; G.plane.hull = 88; G.cleared = new Set([0, 1, 2, 3, 4, 5, 15]);
@@ -147,10 +163,10 @@ if (shot === 'cover' || shot === 'drop') {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = clamp((now - last) / 1000, 0, 0.25); last = now;
+  const dt = clamp((now - last) / 1000, 0, 0.5); // generous clamp: slow devices stay real-time last = now;
   G.t += dt;
   for (const s of SHIPS) { s.x += Math.sin(s.h) * s.sp * dt; s.y -= Math.cos(s.h) * s.sp * dt; }
-  if (G.state === 'fly') {
+  if (G.state === 'fly' && !G.frozen) {
     updateFlight(G, input, dt);
     input.photo = false; // latched press, consumed by one frame
     // exhaust puffs
@@ -161,9 +177,11 @@ function frame(now) {
     }
   }
   handleEvents();
-  for (const pt of G.particles) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt; pt.vz -= 60 * dt; pt.life -= dt; }
-  G.particles = G.particles.filter(pt => pt.life > 0);
-  if (G.callout) { G.callout.t += dt; if (G.callout.t > 2.2) G.callout = null; }
+  if (!G.frozen) {
+    for (const pt of G.particles) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt; pt.vz -= 60 * dt; pt.life -= dt; }
+    G.particles = G.particles.filter(pt => pt.life > 0);
+    if (G.callout) { G.callout.t += dt; if (G.callout.t > 2.2) G.callout = null; }
+  }
   G.flash = Math.max(0, G.flash - dt);
   engineSound(G.plane.throttle, G.state === 'fly');
   // draw letterboxed
@@ -174,7 +192,7 @@ function frame(now) {
   G.buttons = [];
   drawScene(c, G);
   if (G.state === 'fly') {
-    drawPlane(c, W / 2, 512, 1.0, G.plane.bank, G.plane.pitch, PAINTS[G.paint], G.t, G.plane.spray, G.plane.throttle);
+    drawPlane(c, W / 2, 478, 1.07, G.plane.bank, G.plane.pitch, PAINTS[G.paint], G.t, G.plane.spray, G.plane.throttle);
     drawHUD(c, G);
   } else if (G.state === 'title') drawTitle(c, G);
   else if (G.state === 'results') drawResults(c, G);
