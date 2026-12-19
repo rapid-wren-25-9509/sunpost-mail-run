@@ -296,14 +296,15 @@ function drawIsland(c, G, isl, q) {
       poly(c, [[bx2, by2 - 24 * u], [bx2, by2 - 3 * u], [bx2 + 13 * u, by2 - 3 * u]], '#fff3d6');
     }
   }
-  if (rx > 44) { // name plate with leader tick
+  if (rx > 44) { // name plate above the island (below was hidden behind the wing)
     c.save(); c.font = `800 ${clamp(15 * u, 11, 21)}px system-ui`; c.textAlign = 'center';
-    const tw = c.measureText(isl.name).width + 22, py2 = q.y + ry * 0.78;
+    const tw = c.measureText(isl.name).width + 22, py2 = q.y - ry * 0.78 - 12;
+    const px2 = q.x - rx * 0.52; // offset left so the plane never covers the plate
     c.strokeStyle = 'rgba(255,243,214,0.7)'; c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(q.x, q.y + ry * 0.55); c.lineTo(q.x, py2); c.stroke();
-    c.fillStyle = 'rgba(43,20,44,0.78)'; rr(c, q.x - tw / 2, py2, tw, 25, 12); c.fill();
-    c.strokeStyle = 'rgba(255,181,46,0.8)'; c.lineWidth = 1.6; rr(c, q.x - tw / 2, py2, tw, 25, 12); c.stroke();
-    c.fillStyle = PAL.cream; c.fillText(isl.name, q.x, py2 + 18); c.restore();
+    c.beginPath(); c.moveTo(q.x - rx * 0.2, q.y - ry * 0.45); c.lineTo(px2, py2 + 25); c.stroke();
+    c.fillStyle = 'rgba(43,20,44,0.78)'; rr(c, px2 - tw / 2, py2, tw, 25, 12); c.fill();
+    c.strokeStyle = 'rgba(255,181,46,0.8)'; c.lineWidth = 1.6; rr(c, px2 - tw / 2, py2, tw, 25, 12); c.stroke();
+    c.fillStyle = PAL.cream; c.fillText(isl.name, px2, py2 + 18); c.restore();
   }
 }
 function hut(c, x, y, s, t) {
@@ -501,8 +502,8 @@ function drawObjective(c, G, o, q, active) {
       poly(c, [[-cs, cs * 0.7], [0, -cs], [cs, cs * 0.7]], i % 2 ? '#fff3d6' : PAL.coral);
       c.restore();
     }
-    for (let i = 0; i < 10; i++) { // sparkles
-      const a = i / 10 * 6.28 - G.t * 1.6, sr = rx * (1.08 + 0.1 * Math.sin(G.t * 5 + i));
+    for (let i = 0; i < 18; i++) { // sparkles (denser ring shimmer)
+      const a = i / 18 * 6.28 - G.t * 1.6, sr = rx * (1.08 + 0.1 * Math.sin(G.t * 5 + i));
       ell(c, q.x + Math.cos(a) * sr, q.y + Math.sin(a) * sr * 0.94,
         clamp(rx * 0.03, 1.2, 6), clamp(rx * 0.03, 1.2, 6), '#ffe9a8');
     }

@@ -84,6 +84,13 @@ export function drawHUD(c, G) {
     c.strokeStyle = PAL.gold; c.lineWidth = 3.4; rr(c, -bw / 2, -38, bw, 76, 18); c.stroke();
     c.strokeStyle = 'rgba(255,243,214,0.35)'; c.lineWidth = 1.6; rr(c, -bw / 2 + 5, -33, bw - 10, 66, 14); c.stroke();
     for (const sx of [-bw / 2 + 26, bw / 2 - 26]) text(c, '★', sx, 9, 26, PAL.gold, 'center', 900);
+    // twinkling mini-stars along the ribbon edges
+    for (let i = 0; i < 7; i++) {
+      const sx = -bw / 2 + 52 + i * (bw - 104) / 6, tw2 = 0.55 + 0.45 * Math.sin(G.t * 7 + i * 1.7);
+      c.save(); c.globalAlpha = tw2;
+      text(c, '✦', sx, i % 2 ? -24 : 32, 13, '#ffe9a8', 'center', 900);
+      c.restore();
+    }
     c.textAlign = 'center';
     c.lineWidth = 9; c.strokeStyle = 'rgba(43,20,44,0.9)'; c.strokeText(G.callout.text, 0, 17);
     const tg = c.createLinearGradient(0, -30, 0, 26);
@@ -158,9 +165,18 @@ function drawMinimap(c, G) {
     c.beginPath(); c.moveTo(x + 8, y + 34 + i * (hgt - 6) / 6); c.lineTo(x + wdt - 8, y + 34 + i * (hgt - 6) / 6); c.stroke();
   }
   for (const s of STORMS) {
-    c.fillStyle = 'rgba(46,40,80,0.9)';
-    c.beginPath(); c.arc(mx(s.x), my(s.y), s.r / 8400 * (wdt - 24), 0, 6.29); c.fill();
-    text(c, '⛈', mx(s.x), my(s.y) + 5, 13, PAL.cream, 'center');
+    const sx = mx(s.x), sy = my(s.y);
+    c.fillStyle = 'rgba(46,40,80,0.55)';
+    c.beginPath(); c.arc(sx, sy, s.r / 8400 * (wdt - 24), 0, 6.29); c.fill();
+    // drawn storm glyph: cloud puffs + lightning bolt (emoji rendered as a dark blob)
+    c.fillStyle = '#cfd6ff';
+    for (const [ox, oy, orr] of [[-6, 1, 5.2], [0, -2.4, 6.4], [6, 1, 5.2]])
+      { c.beginPath(); c.arc(sx + ox, sy + oy, orr, 0, 6.29); c.fill(); }
+    c.fillRect(sx - 10, sy + 0.5, 20, 4.4);
+    c.fillStyle = '#ffe27a';
+    c.beginPath(); c.moveTo(sx + 1.6, sy + 3); c.lineTo(sx - 3.4, sy + 10.5);
+    c.lineTo(sx - 0.2, sy + 10.5); c.lineTo(sx - 2, sy + 16);
+    c.lineTo(sx + 4.4, sy + 8); c.lineTo(sx + 1.2, sy + 8); c.closePath(); c.fill();
   }
   for (const isl of ISLANDS) {
     const r = Math.max(3.4, isl.r / 8400 * (wdt - 24));
@@ -290,9 +306,11 @@ function gauge(c, cx, cy, r, label, value, frac, col, sub) {
   c.strokeStyle = col; c.lineWidth = 7; c.lineCap = 'round';
   c.beginPath(); c.arc(cx, cy, r - 16, Math.PI * 0.75, Math.PI * 0.75 + clamp(frac, 0, 1) * Math.PI * 1.5); c.stroke();
   const na = Math.PI * 0.75 + clamp(frac, 0, 1) * Math.PI * 1.5;
+  c.save(); c.shadowColor = col; c.shadowBlur = 9; // needle glow
   c.strokeStyle = '#fff'; c.lineWidth = 3.8;
   c.beginPath(); c.moveTo(cx - Math.cos(na) * 9, cy - Math.sin(na) * 9);
   c.lineTo(cx + Math.cos(na) * (r - 20), cy + Math.sin(na) * (r - 20)); c.stroke();
+  c.restore();
   c.fillStyle = PAL.gold; c.beginPath(); c.arc(cx, cy, 5.6, 0, 6.29); c.fill();
   c.fillStyle = 'rgba(22,10,28,0.85)'; rr(c, cx - r * 0.52, cy + r * 0.2, r * 1.04, r * 0.42, 6); c.fill();
   text(c, value, cx, cy + r * 0.46, r * 0.36, PAL.cream, 'center', 900);

@@ -192,7 +192,7 @@ function frame(now) {
   G.buttons = [];
   drawScene(c, G);
   if (G.state === 'fly') {
-    drawPlane(c, W / 2, 478, 1.07, G.plane.bank, G.plane.pitch, PAINTS[G.paint], G.t, G.plane.spray, G.plane.throttle);
+    drawPlane(c, W / 2, 460, 1.07, G.plane.bank, G.plane.pitch, PAINTS[G.paint], G.t, G.plane.spray, G.plane.throttle);
     drawHUD(c, G);
   } else if (G.state === 'title') drawTitle(c, G);
   else if (G.state === 'results') drawResults(c, G);
