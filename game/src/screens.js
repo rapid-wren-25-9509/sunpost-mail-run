@@ -34,7 +34,7 @@ export function drawTitle(c, G) {
   text(c, '✉  ISLAND MAIL RUN  ✉', 44, 132, 27, PAL.cream, 'left', 900);
   text(c, 'Thread rings · drop mail · splash down at golden hour', 44, 160, 16.5, 'rgba(255,243,214,0.9)', 'left', 600);
   // hero plane
-  drawPlane(c, 322, 362 + Math.sin(G.t * 1.4) * 8, 1.14, Math.sin(G.t * 0.9) * 0.14, 0.08, PAINTS[G.paint], G.t, 0, 0.78);
+  drawPlane(c, 318, 368 + Math.sin(G.t * 1.4) * 8, 1.26, Math.sin(G.t * 0.9) * 0.18, 0.08, PAINTS[G.paint], G.t, 0.35, 0.85);
   // hangar + controls bottom-left
   panel(c, 24, 486, 612, 214);
   text(c, '🛩 HANGAR', 44, 518, 19, PAL.gold);

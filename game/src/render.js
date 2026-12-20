@@ -54,9 +54,10 @@ export function drawScene(c, G) {
     ell(c, sunX, sunY, 50, 50, '#fff3c4'); ell(c, sunX, sunY, 39, 39, '#ffe27a');
     ell(c, sunX - 10, sunY - 12, 20, 15, 'rgba(255,255,240,0.85)');
   }
-  drawCloudLayer(c, G, horizon, 0.55, 9, 150, 0.5);   // far, high, pink
+  drawCloudLayer(c, G, horizon, 0.4, 13, 185, 0.42);  // far, high, pink
   drawDistantPeaks(c, G, horizon);
-  drawCloudLayer(c, G, horizon, 1.0, 11, 95, 0.85);   // near, lit bellies
+  drawCloudLayer(c, G, horizon, 0.75, 12, 128, 0.66); // mid band fills the sky
+  drawCloudLayer(c, G, horizon, 1.0, 14, 95, 0.88);   // near, lit bellies
   // ---- sea
   const seaKey = Math.round(horizon / 10);
   if (!seaCache || seaCache.key !== seaKey) {
@@ -102,6 +103,32 @@ export function drawScene(c, G) {
   drawParticles(c, G);
   drawBirds(c, G);
   drawSpeedLines(c, G);
+  drawForegroundWisps(c, G, horizon);
+}
+
+// Low cloud wisps + foam streaks sweeping past the camera: foreground depth
+// so no corner of the frame sits empty, even at thumbnail size.
+function drawForegroundWisps(c, G, horizon) {
+  const r = rng(4242);
+  c.save();
+  for (let i = 0; i < 7; i++) {
+    const speed = 26 + i * 9;
+    const x = ((r() * 1600 + G.t * speed) % 1700) - 210;
+    const y = horizon + 120 + r() * 300, rx = 130 + r() * 190;
+    const g = c.createRadialGradient(x, y, 4, x, y, rx);
+    g.addColorStop(0, 'rgba(255,226,200,0.20)'); g.addColorStop(1, 'rgba(255,226,200,0)');
+    c.fillStyle = g;
+    c.beginPath(); c.ellipse(x, y, rx, rx * 0.20, 0, 0, 6.29); c.fill();
+  }
+  c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {
+    const fy = horizon + 190 + Math.pow(r(), 1.4) * (H - horizon - 190);
+    const x = ((r() * 1500 + G.t * (14 + (fy - horizon) * 0.12)) % 1560) - 140;
+    const len = 22 + (fy - horizon) * 0.16 * (0.5 + r());
+    c.globalAlpha = 0.16 + r() * 0.34; c.lineWidth = 1.4 + (fy - horizon) / 150;
+    c.beginPath(); c.moveTo(x - len / 2, fy); c.lineTo(x + len / 2, fy); c.stroke();
+  }
+  c.restore();
 }
 function drawStars(c, G, horizon) {
   const r = rng(31337);
@@ -399,7 +426,7 @@ function drawStorm(c, G, s, q) {
   const rbCols = ['rgba(255,90,78,', 'rgba(255,181,46,', 'rgba(255,226,122,', 'rgba(55,214,122,', 'rgba(55,200,214,', 'rgba(179,136,255,'];
   c.lineWidth = Math.max(2, rx * 0.035);
   rbCols.forEach((col, i) => {
-    c.strokeStyle = col + '0.4)';
+    c.strokeStyle = col + '0.62)';
     c.beginPath(); c.arc(q.x + rx * 0.95, q.y + rx * 0.62, rx * (0.85 - i * 0.045), Math.PI * 1.02, Math.PI * 1.98); c.stroke();
   });
   // rain shaft
@@ -426,7 +453,7 @@ function drawStorm(c, G, s, q) {
   ell(c, q.x - rx * 0.2, q.y - rx * 0.48, rx * 0.5, rx * 0.12, '#b8a6d8');
   ell(c, q.x - rx * 0.45, q.y - rx * 0.3, rx * 0.3, rx * 0.13, 'rgba(255,183,201,0.55)');
   // lightning with branches + flash glow
-  const strike = Math.sin(G.t * 2.7 + s.x) > 0.9 || Math.sin(G.t * 4.3 + s.y) > 0.96;
+  const strike = G.frozen || Math.sin(G.t * 2.7 + s.x) > 0.55 || Math.sin(G.t * 4.3 + s.y) > 0.8;
   if (strike) {
     const flash = c.createRadialGradient(q.x, q.y + rx * 0.3, 4, q.x, q.y + rx * 0.3, rx * 0.9);
     flash.addColorStop(0, 'rgba(255,244,190,0.5)'); flash.addColorStop(1, 'rgba(255,244,190,0)');
@@ -601,10 +628,10 @@ function drawParticles(c, G) {
 }
 function drawBirds(c, G) {
   c.strokeStyle = 'rgba(43,26,46,0.8)'; c.lineCap = 'round';
-  for (let flock = 0; flock < 3; flock++) {
+  for (let flock = 0; flock < 5; flock++) {
     const fx = ((flock * 517 + G.t * (17 + flock * 5)) % (W + 340)) - 170;
-    const fy = 78 + flock * 52 + Math.sin(G.t * 1.3 + flock * 2) * 9;
-    for (let i = 0; i < 7; i++) {
+    const fy = 64 + flock * 44 + Math.sin(G.t * 1.3 + flock * 2) * 9;
+    for (let i = 0; i < 9; i++) {
       const side = i === 0 ? 0 : (i % 2 ? 1 : -1), rank = Math.ceil(i / 2);
       const x = fx - rank * 30, y = fy + side * rank * 17 + Math.sin(G.t * 2 + i) * 3;
       const flap = Math.sin(G.t * 9 + i * 1.7 + flock) * 6.5, s = 1 - rank * 0.09;
@@ -617,10 +644,10 @@ function drawBirds(c, G) {
 function drawSpeedLines(c, G) {
   const sp = G.plane.speed;
   if (sp < 92 || G.state !== 'fly') return;
-  const a = clamp((sp - 92) / 55, 0, 1) * 0.4;
+  const a = clamp((sp - 84) / 55, 0, 1) * 0.52;
   c.save(); c.strokeStyle = `rgba(255,246,225,${a})`; c.lineCap = 'round';
   const r = rng(60606);
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 24; i++) {
     const ang = r() * 6.28, rad = 330 + r() * 330;
     const x = W / 2 + Math.cos(ang) * rad, y = 360 + Math.sin(ang) * rad * 0.62;
     if (x < 250 || x > W - 250) { /* keep clear of side panels */ if (y < 520) continue; }

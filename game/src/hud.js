@@ -30,7 +30,7 @@ export function drawHUD(c, G) {
   const p = G.plane, o = G.objectives[G.objIndex];
   // ---------- top-left: mission strip with leg pips + distance
   panel(c, 12, 10, 452, 66);
-  text(c, '✉ ' + G.sortieName.toUpperCase(), 28, 38, 24, PAL.gold);
+  text(c, '✉ ' + G.sortieName.toUpperCase(), 28, 40, 27, PAL.gold);
   text(c, G.sortieIndex >= 0 ? `SORTIE ${G.sortieIndex + 1}/18` : 'FREE FLIGHT', 448, 38, 14, 'rgba(255,243,214,0.75)', 'right', 700);
   text(c, o ? '▸ ' + o.label : 'Sortie complete!', 28, 62, 16.5, PAL.cream, 'left', 700);
   if (o) {
@@ -47,13 +47,13 @@ export function drawHUD(c, G) {
   // ---------- top-right: score + combo fire meter + clock
   panel(c, W - 464, 10, 452, 66);
   text(c, 'SCORE', W - 448, 34, 14, 'rgba(255,243,214,0.75)', 'left', 700);
-  text(c, fmt(G.score), W - 448, 64, 30, PAL.cream, 'left', 900);
+  text(c, fmt(G.score), W - 448, 66, 35, PAL.cream, 'left', 900);
   text(c, `⏱ ${fmt(G.time)}s`, W - 28, 36, 17, PAL.cream, 'right', 800);
   text(c, `BEST ${fmt(Math.max(G.best, G.score))}`, W - 28, 58, 13.5, 'rgba(255,243,214,0.7)', 'right', 700);
   const comboFrac = G.combo > 0 ? clamp(G.comboTimer / 14, 0, 1) : 0;
-  text(c, G.combo > 1 ? `🔥 COMBO x${G.combo}` : 'COMBO —', W - 268, 36, 16,
+  text(c, G.combo > 1 ? `🔥 COMBO x${G.combo}` : 'COMBO —', W - 268, 38, 20,
     G.combo > 1 ? PAL.amber : 'rgba(255,243,214,0.55)', 'left', 900);
-  bar(c, W - 268, 44, 150, 11, comboFrac, PAL.coral);
+  bar(c, W - 268, 46, 150, 14, comboFrac, PAL.coral);
   drawCompass(c, G);
   drawMinimap(c, G);
   drawWeather(c, G);
@@ -313,8 +313,8 @@ function gauge(c, cx, cy, r, label, value, frac, col, sub) {
   c.restore();
   c.fillStyle = PAL.gold; c.beginPath(); c.arc(cx, cy, 5.6, 0, 6.29); c.fill();
   c.fillStyle = 'rgba(22,10,28,0.85)'; rr(c, cx - r * 0.52, cy + r * 0.2, r * 1.04, r * 0.42, 6); c.fill();
-  text(c, value, cx, cy + r * 0.46, r * 0.36, PAL.cream, 'center', 900);
-  text(c, label, cx, cy - r - 13, 13, PAL.gold, 'center', 900);
+  text(c, value, cx, cy + r * 0.5, r * 0.44, PAL.cream, 'center', 900);
+  text(c, label, cx, cy - r - 13, 14.5, PAL.gold, 'center', 900);
   if (sub) text(c, sub, cx, cy - r * 0.4, 12.5, sub === 'STALL!' ? PAL.coral : 'rgba(255,243,214,0.8)', 'center', 800);
   // glass glint
   c.save(); c.globalAlpha = 0.16; c.fillStyle = '#fff';

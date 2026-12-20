@@ -136,11 +136,12 @@ if (shot === 'cover' || shot === 'drop') {
   const p = G.plane;
   G.frozen = true;
   if (shot === 'cover') {
-    // due south of the Palm Cay ring, heading north: ring ahead, Palm Cay
-    // island framed inside it, volcano + lighthouse off the left wing
-    p.x = 1420; p.y = 330; p.heading = 0.1; p.alt = 238; p.speed = 96;
-    p.throttle = 0.82; p.bank = 0.34; p.pitch = 0.12; p.fuel = 74; p.hull = 96; p.cargo = 4;
-    p.vspeed = 18; p.windX = 11; p.windY = 3;
+    // south-west of the Palm Cay ring, heading NNE and banking hard into it:
+    // ring ahead with Palm Cay framed inside, storm cell + rainbow +
+    // Frigate Peak off the left wing, Kite Harbour to the right
+    p.x = 1050; p.y = 420; p.heading = 0.5; p.alt = 252; p.speed = 118;
+    p.throttle = 0.92; p.bank = 0.62; p.pitch = 0.16; p.fuel = 74; p.hull = 96; p.cargo = 4;
+    p.vspeed = 24; p.windX = 14; p.windY = 4; p.spray = 0.85;
   } else {
     // south-west of the Kite Harbour drop buoy, island ahead-left, sack falling
     p.x = 3250; p.y = -650; p.heading = 0.55; p.alt = 208; p.speed = 84;
@@ -153,7 +154,8 @@ if (shot === 'cover' || shot === 'drop') {
   G.medals = new Set([0, 1, 3, 4, 8]); G.best = 9240; G.totalScore = 38120;
   G.callout = { text: shot === 'cover' ? 'RING 7/12! COMBO x4' : 'MAIL AWAY!', t: 0.7 };
   if (shot === 'drop') { G.sacks.push({ x: p.x + 400, y: p.y - 400, alt: 228, vx: 0, vy: 0, va: -12, done: false }); }
-  burst(p.x + Math.sin(p.heading) * 720, p.y - Math.cos(p.heading) * 720, 240, ['#ffb52e', '#ff5a4e', '#fff3d6', '#37d67a'], 44);
+  burst(p.x + Math.sin(p.heading) * 720, p.y - Math.cos(p.heading) * 720, 240, ['#ffb52e', '#ff5a4e', '#fff3d6', '#37d67a'], 80);
+  burst(p.x, p.y, 30, ['#ffffff', '#bfefff', '#fff3d6'], 40); // pontoon spray fan
 } else if (shot === 'results') {
   startSortie(15); G.score = 9240; G.time = 214; G.stats = { rings: 9, perfect: 3, photos: 1, rescues: 0, storms: 1 };
   G.bestCombo = 6; G.plane.fuel = 41; G.plane.hull = 88; G.cleared = new Set([0, 1, 2, 3, 4, 5, 15]);
@@ -192,7 +194,7 @@ function frame(now) {
   G.buttons = [];
   drawScene(c, G);
   if (G.state === 'fly') {
-    drawPlane(c, W / 2, 460, 1.07, G.plane.bank, G.plane.pitch, PAINTS[G.paint], G.t, G.plane.spray, G.plane.throttle);
+    drawPlane(c, W / 2, 452, 1.16, G.plane.bank, G.plane.pitch, PAINTS[G.paint], G.t, G.plane.spray, G.plane.throttle);
     drawHUD(c, G);
   } else if (G.state === 'title') drawTitle(c, G);
   else if (G.state === 'results') drawResults(c, G);
