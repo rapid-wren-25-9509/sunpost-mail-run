@@ -256,13 +256,22 @@ function drawIsland(c, G, isl, q) {
         c.quadraticCurveTo(q.x + dir * rx * 0.22, topY + hgt * 0.45, q.x + dir * rx * 0.34, q.y - ry * 0.34);
         c.stroke();
       }
-      for (let i = 0; i < 8; i++) {                                       // smoke column
-        const ph = (G.t * 0.11 + i / 8) % 1;
-        c.save(); c.globalAlpha = 0.55 * (1 - ph);
-        ell(c, q.x + ph * rx * 0.72 + Math.sin(ph * 9 + i) * rx * 0.05,
-          topY - ph * rx * 1.05, rx * (0.09 + ph * 0.26), rx * (0.065 + ph * 0.16),
-          i % 2 ? '#e8d8e8' : '#cbb8d8');
+      const lavaGlow = c.createRadialGradient(q.x, topY, 2, q.x, topY, rx * 0.55);
+      lavaGlow.addColorStop(0, 'rgba(255,140,50,0.55)'); lavaGlow.addColorStop(1, 'rgba(255,140,50,0)');
+      c.fillStyle = lavaGlow; c.fillRect(q.x - rx * 0.55, topY - rx * 0.55, rx * 1.1, rx * 1.1);
+      for (let i = 0; i < 13; i++) {                                      // eruption plume
+        const ph = (G.t * 0.1 + i / 13) % 1;
+        c.save(); c.globalAlpha = 0.62 * (1 - ph);
+        ell(c, q.x + ph * rx * 0.95 + Math.sin(ph * 9 + i) * rx * 0.06,
+          topY - ph * rx * 1.55, rx * (0.1 + ph * 0.34), rx * (0.07 + ph * 0.2),
+          i % 2 ? '#f0e2f0' : '#cbb8d8');
         c.restore();
+      }
+      const er = rng(4242);                                               // ember sparks
+      for (let i = 0; i < 16; i++) {
+        const ph = (G.t * 0.35 + er()) % 1;
+        ell(c, q.x + (er() - 0.5) * rx * 0.5 + ph * rx * 0.4, topY - ph * rx * 0.85,
+          clamp(rx * 0.016, 1, 4), clamp(rx * 0.016, 1, 4), i % 2 ? '#ffb52e' : '#ff6a2a');
       }
     } else {
       poly(c, [[q.x - rx * 0.13, topY + hgt * 0.2], [q.x, topY], [q.x + rx * 0.13, topY + hgt * 0.2],
@@ -424,10 +433,10 @@ function drawStorm(c, G, s, q) {
   c.save();
   // rainbow beside the cell
   const rbCols = ['rgba(255,90,78,', 'rgba(255,181,46,', 'rgba(255,226,122,', 'rgba(55,214,122,', 'rgba(55,200,214,', 'rgba(179,136,255,'];
-  c.lineWidth = Math.max(2, rx * 0.035);
+  c.lineWidth = Math.max(2.5, rx * 0.05);
   rbCols.forEach((col, i) => {
-    c.strokeStyle = col + '0.62)';
-    c.beginPath(); c.arc(q.x + rx * 0.95, q.y + rx * 0.62, rx * (0.85 - i * 0.045), Math.PI * 1.02, Math.PI * 1.98); c.stroke();
+    c.strokeStyle = col + '0.85)';
+    c.beginPath(); c.arc(q.x + rx * 0.95, q.y + rx * 0.62, rx * (0.98 - i * 0.055), Math.PI * 0.97, Math.PI * 2.03); c.stroke();
   });
   // rain shaft
   const rain = c.createLinearGradient(0, q.y, 0, q.y + rx * 0.95);
@@ -458,16 +467,24 @@ function drawStorm(c, G, s, q) {
     const flash = c.createRadialGradient(q.x, q.y + rx * 0.3, 4, q.x, q.y + rx * 0.3, rx * 0.9);
     flash.addColorStop(0, 'rgba(255,244,190,0.5)'); flash.addColorStop(1, 'rgba(255,244,190,0)');
     c.fillStyle = flash; c.fillRect(q.x - rx, q.y - rx * 0.6, rx * 2, rx * 1.8);
-    c.strokeStyle = '#ffe27a'; c.lineCap = 'round';
-    const bolt = (x0, y0, len, wdt, seed) => {
-      const br = rng(seed); c.lineWidth = Math.max(1.6, wdt);
-      c.beginPath(); let x = x0, y = y0; c.moveTo(x, y);
-      for (let i = 0; i < 5; i++) { x += (br() - 0.5) * rx * 0.17; y += len / 5; c.lineTo(x, y); }
-      c.stroke(); return [x, y];
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    const boltPath = (x0, y0, len, seed) => {
+      const br = rng(seed); const pts = [[x0, y0]]; let x = x0, y = y0;
+      for (let i = 0; i < 6; i++) { x += (br() - 0.5) * rx * 0.15; y += len / 6; pts.push([x, y]); }
+      return pts;
     };
-    const [ex, ey] = bolt(q.x, q.y + rx * 0.08, rx * 0.78, rx * 0.022, 7);
-    bolt(ex, ey - rx * 0.3, rx * 0.34, rx * 0.012, 21);
-    bolt(q.x - rx * 0.3, q.y + rx * 0.1, rx * 0.5, rx * 0.014, 33);
+    const bolt = (x0, y0, len, wdt, seed) => {
+      const pts = boltPath(x0, y0, len, seed);
+      for (const [col, w] of [['rgba(255,190,60,0.55)', wdt * 3.2], ['#ffe27a', wdt * 1.7], ['#ffffff', wdt]]) {
+        c.strokeStyle = col; c.lineWidth = Math.max(1.6, w);
+        c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); c.stroke();
+      }
+      return pts[pts.length - 1];
+    };
+    // main bolt offset left of the cell centre so it reads clear of plane/island
+    const [ex, ey] = bolt(q.x - rx * 0.44, q.y + rx * 0.02, rx * 1.1, rx * 0.042, 7);
+    bolt(ex, ey - rx * 0.42, rx * 0.4, rx * 0.014, 21);
+    bolt(q.x + rx * 0.38, q.y + rx * 0.06, rx * 0.8, rx * 0.026, 33);
   }
   c.restore();
 }
@@ -522,9 +539,9 @@ function drawObjective(c, G, o, q, active) {
     c.beginPath(); c.ellipse(q.x, q.y, rx * 0.9, ry * 0.9, 0, 0, 6.29); c.stroke();
     // rotating chevrons around the rim
     c.fillStyle = '#fff3d6';
-    for (let i = 0; i < 12; i++) {
-      const a = i / 12 * 6.28 + G.t * 0.9;
-      const cxp = q.x + Math.cos(a) * rx, cyp = q.y + Math.sin(a) * ry, cs = clamp(rx * 0.055, 2, 11);
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * 6.28 + G.t * 0.9;
+      const cxp = q.x + Math.cos(a) * rx, cyp = q.y + Math.sin(a) * ry, cs = clamp(rx * 0.08, 2.5, 15);
       c.save(); c.translate(cxp, cyp); c.rotate(a + Math.PI / 2);
       poly(c, [[-cs, cs * 0.7], [0, -cs], [cs, cs * 0.7]], i % 2 ? '#fff3d6' : PAL.coral);
       c.restore();

@@ -1,6 +1,6 @@
 // SUNPOST: Island Mail Run — game state, input, loop, staging for screenshots.
 import { W, H, PAINTS, MEDALS, clamp } from './config.js';
-import { SHIPS } from './world.js';
+import { SHIPS, STORMS } from './world.js';
 import { SORTIES } from './missions.js';
 import { createPlane, updateFlight, dropSack } from './plane.js';
 import { drawScene, drawPlane } from './render.js';
@@ -17,7 +17,7 @@ addEventListener('resize', resize); resize();
 
 const save = JSON.parse(localStorage.getItem('sunpost') || '{}');
 const G = {
-  state: 'title', t: 0, time: 0, score: 0, combo: 0, comboTimer: 0, bestCombo: 0,
+  state: 'title', t: 0, time: 0, score: 0, combo: 0, comboTimer: 0, bestCombo: 0, tailwind: 0,
   plane: createPlane('Port Sunpost'), objectives: [], objIndex: 0, sacks: [], particles: [],
   events: [], flags: {}, callout: null, flash: 0, buttons: [], mouse: { x: -99, y: -99 },
   sortieName: 'Free Flight', sortieIndex: -1, crashReason: '', grade: 'B', stars: 3,
@@ -71,7 +71,7 @@ function resetRun(name, index, from, objs) {
   if (G.upgrades.pontoons) G.plane.hull = 130;
   G.objectives = objs.map(o => ({ ...o, done: false }));
   G.objIndex = 0; G.sacks = []; G.particles = []; G.events = []; G.flags = {};
-  G.score = 0; G.time = 0; G.combo = 0; G.bestCombo = 0; G.callout = null; G.newMedals = [];
+  G.score = 0; G.time = 0; G.combo = 0; G.bestCombo = 0; G.tailwind = 0; G.callout = null; G.newMedals = [];
   G.stats = { rings: 0, perfect: 0, photos: 0, rescues: 0, storms: 0 };
   G.state = 'fly';
   G.callout = { text: name.toUpperCase() + ' — GO!', t: 0 };
@@ -150,10 +150,15 @@ if (shot === 'cover' || shot === 'drop') {
     G.objIndex = 1; G.objectives[0].done = true; G.stats.storms = 1;
   }
   G.score = 4860; G.combo = 4; G.comboTimer = 11; G.bestCombo = 4; G.time = 96;
+  G.tailwind = shot === 'cover' ? 86 : 64;
   G.stats.rings = 6; G.stats.perfect = 2; G.stats.photos = 1;
   G.medals = new Set([0, 1, 3, 4, 8]); G.best = 9240; G.totalScore = 38120;
   G.callout = { text: shot === 'cover' ? 'RING 7/12! COMBO x4' : 'MAIL AWAY!', t: 0.7 };
   if (shot === 'drop') { G.sacks.push({ x: p.x + 400, y: p.y - 400, alt: 228, vx: 0, vy: 0, va: -12, done: false }); }
+  if (shot === 'cover') {
+    G.sacks.push({ x: p.x + 380, y: p.y - 420, alt: 225, vx: 0, vy: 0, va: -12, done: false });
+    STORMS[0].x = 2380; STORMS[0].y = -1720; // storm cell off the left wing: bolt + rainbow in frame
+  }
   burst(p.x + Math.sin(p.heading) * 720, p.y - Math.cos(p.heading) * 720, 240, ['#ffb52e', '#ff5a4e', '#fff3d6', '#37d67a'], 80);
   burst(p.x, p.y, 30, ['#ffffff', '#bfefff', '#fff3d6'], 40); // pontoon spray fan
 } else if (shot === 'results') {

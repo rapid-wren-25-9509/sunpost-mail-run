@@ -44,6 +44,14 @@ export function updateFlight(G, input, dt) {
   // wind gusts drift the plane
   p.gust = Math.sin(G.t * 0.23) * 0.5 + Math.sin(G.t * 0.71) * 0.5;
   p.windX = 9 + p.gust * 7; p.windY = Math.cos(G.t * 0.31) * 6;
+  // tailwind streak: ride the wind fast to charge a bonus meter
+  const tail = p.windX * Math.sin(p.heading) - p.windY * Math.cos(p.heading);
+  if (tail > 2.5 && p.speed > 72 && p.alt > 30) G.tailwind = clamp((G.tailwind || 0) + dt * (6 + tail), 0, 100);
+  else G.tailwind = clamp((G.tailwind || 0) - dt * 7, 0, 100);
+  if (G.tailwind >= 100) {
+    G.tailwind = 35; G.score += 500;
+    ev.push(['callout', 'TAILWIND BONUS +500!']); ev.push(['sfx', 'chime']); ev.push(['flash']);
+  }
   const vx = Math.sin(p.heading) * p.speed + p.windX, vy = -Math.cos(p.heading) * p.speed + p.windY;
   p.x += vx * dt * 2.1; p.y += vy * dt * 2.1;
   p.x = clamp(p.x, -5200, 5200); p.y = clamp(p.y, -5600, 5200);

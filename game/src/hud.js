@@ -51,7 +51,7 @@ export function drawHUD(c, G) {
   text(c, `⏱ ${fmt(G.time)}s`, W - 28, 36, 17, PAL.cream, 'right', 800);
   text(c, `BEST ${fmt(Math.max(G.best, G.score))}`, W - 28, 58, 13.5, 'rgba(255,243,214,0.7)', 'right', 700);
   const comboFrac = G.combo > 0 ? clamp(G.comboTimer / 14, 0, 1) : 0;
-  text(c, G.combo > 1 ? `🔥 COMBO x${G.combo}` : 'COMBO —', W - 268, 38, 20,
+  text(c, G.combo > 1 ? `🔥 COMBO x${G.combo}` : 'COMBO —', W - 268, 38, 22,
     G.combo > 1 ? PAL.amber : 'rgba(255,243,214,0.55)', 'left', 900);
   bar(c, W - 268, 46, 150, 14, comboFrac, PAL.coral);
   drawCompass(c, G);
@@ -70,7 +70,7 @@ export function drawHUD(c, G) {
     const a = clamp(G.callout.t / 0.22, 0, 1) * clamp((2.2 - G.callout.t) / 0.4, 0, 1);
     const pop = 1 + Math.max(0, 0.32 - G.callout.t) * 1.05;
     c.save(); c.globalAlpha = a; c.translate(W / 2, 172); c.scale(pop, pop);
-    c.font = '900 47px system-ui';
+    c.font = '900 51px system-ui';
     const tw = c.measureText(G.callout.text).width, bw = tw + 78;
     // ribbon tails
     c.fillStyle = '#b83a6e';
@@ -229,7 +229,7 @@ function drawWeather(c, G) {
 }
 function drawManifest(c, G) {
   const wdt = 292, x = W - wdt - 12, y = 100, rows = G.objectives.length;
-  const hgt = 52 + rows * 31 + 118;
+  const hgt = 52 + rows * 31 + 148;
   panel(c, x, y, wdt, hgt);
   text(c, '📋 MANIFEST', x + 14, y + 30, 17, PAL.gold);
   text(c, `${G.objIndex}/${rows} LEGS`, x + wdt - 14, y + 30, 13, 'rgba(255,243,214,0.75)', 'right', 800);
@@ -262,10 +262,16 @@ function drawManifest(c, G) {
   text(c, G.combo > 1 ? `🔥 COMBO x${G.combo}` : 'COMBO', x + 14, by + 56, 15,
     G.combo > 1 ? PAL.amber : 'rgba(255,243,214,0.6)', 'left', 900);
   bar(c, x + 118, by + 45, wdt - 132, 12, G.combo > 0 ? clamp(G.comboTimer / 14, 0, 1) : 0, PAL.coral);
+  // tailwind streak meter: ride the wind to charge the +500 bonus
+  const tw = G.tailwind || 0;
+  text(c, '🌬 TAILWIND', x + 14, by + 86, 14,
+    tw >= 60 ? '#7df0ff' : 'rgba(255,243,214,0.75)', 'left', 900);
+  bar(c, x + 122, by + 75, wdt - 178, 12, tw / 100, '#37c8d6');
+  text(c, tw >= 85 ? 'MAX!' : Math.round(tw) + '%', x + wdt - 14, by + 86, 14, '#7df0ff', 'right', 900);
   const stats = [['◎ RINGS', G.stats.rings], ['✉ PERFECT', G.stats.perfect],
     ['📷 PHOTOS', G.stats.photos], ['🛟 RESCUES', G.stats.rescues]];
   stats.forEach(([k, v], i) => {
-    const sx = x + 14 + (i % 2) * 140, sy = by + 84 + Math.floor(i / 2) * 24;
+    const sx = x + 14 + (i % 2) * 140, sy = by + 114 + Math.floor(i / 2) * 24;
     text(c, k, sx, sy, 12.5, 'rgba(255,243,214,0.75)', 'left', 700);
     text(c, String(v), sx + 118, sy, 15, PAL.cream, 'right', 900);
   });
